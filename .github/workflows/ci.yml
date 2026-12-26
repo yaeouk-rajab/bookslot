@@ -366,3 +366,19 @@ jobs:
             --config=osv-scanner.toml
             --lockfile=composer.lock
             --lockfile=frontend/package-lock.json
+
+  images:
+    name: Images (build and smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the production API and frontend images
+        run: |
+          docker build -f docker/api/Dockerfile -t bookslot-api:ci .
+          docker build -t bookslot-frontend:ci frontend
+
+      - name: Smoke-test them together
+        run: .github/scripts/smoke-test.sh bookslot-api:ci bookslot-frontend:ci

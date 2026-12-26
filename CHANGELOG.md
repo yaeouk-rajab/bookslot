@@ -7,6 +7,13 @@ the `v0.1.0-mvp-checkpoint` entry below for why this project tags at all).
 
 ## [Unreleased]
 
+### Added — 2026-12-26
+- Production images for the API and frontend, released on a version tag after
+  an end-to-end smoke test that also runs in CI.
+
+### Changed — 2026-12-26
+- Updated PHP and frontend packages with published advisories.
+
 ### Added — Session 19, 2026-09-13
 D-0045's build-phase pause (below) was explicitly reopened for a bounded,
 named scope per D-0046 (`docs/project-memory/09-decision-log.md`) — not a
