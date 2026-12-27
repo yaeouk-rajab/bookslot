@@ -81,6 +81,19 @@ finds it as the owner and has the queue worker send its reminder), publishes
 those same images to `ghcr.io/<owner>/<repository>-api` and `-frontend`, and
 creates a GitHub Release with their digests, SBOMs and build provenance.
 
+### Create a studio
+
+After the migrations, create each studio and its owner from the API image:
+
+```bash
+php artisan studio:create "North Studio" north-studio owner@example.com \
+  --timezone=America/Toronto --currency=cad
+```
+
+It prompts for the owner's password (at least 12 characters), or reads
+`STUDIO_OWNER_PASSWORD` when run without a terminal. The owner then signs in,
+adds staff and services, and completes Stripe onboarding.
+
 **These images are not ready to take real payments.** Without a real
 `STRIPE_SECRET_KEY` the API uses the fake gateway, which reports every deposit
 as paid, even with `APP_ENV=production`. A deployment also needs the scheduler
