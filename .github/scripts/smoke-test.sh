@@ -161,6 +161,24 @@ reminder_sent() {
 wait_for reminder_sent || fail "the worker did not send the reminder"
 echo "the queue worker sent the reminder"
 
+# A studio created the way a production deployment would, with no seeder.
+studio_password="$(head -c 24 /dev/urandom | base64)" # throwaway
+docker run --rm --network "$network" "${api_env[@]}" -e APP_ENV=production \
+  -e "STUDIO_OWNER_PASSWORD=$studio_password" \
+  "$api" php artisan studio:create "Smoke Studio" smoke-studio owner@smoke-studio.test --no-interaction ||
+  fail "studio:create failed"
+jar_demo="$jar"
+jar="$(mktemp)"
+call -o /dev/null "$api_url/sanctum/csrf-cookie"
+code="$(call -o /dev/null -w '%{http_code}' "$api_url/api/tenants/smoke-studio/login" \
+  --data "$(jq -n --arg p "$studio_password" '{email: "owner@smoke-studio.test", password: $p}')")"
+[ "$code" = 200 ] || fail "the new studio's owner got $code signing in"
+listed="$(call -f "$api_url/api/owner/appointments")"
+grep -qF "$appointment" <<<"$listed" && fail "the new studio sees the demo studio's booking"
+rm -f "$jar"
+jar="$jar_demo"
+echo "created a studio and signed in as its owner"
+
 [ "$(docker inspect -f '{{.State.Running}}' bookslot-smoke-worker)" = true ] ||
   fail "the queue worker stopped"
 
