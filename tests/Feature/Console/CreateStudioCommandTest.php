@@ -43,9 +43,12 @@ test('it refuses a slug that is taken', function () {
 test('it refuses a short password or a bad slug and creates nothing', function (string $password, string $slug) {
     putenv("STUDIO_OWNER_PASSWORD={$password}");
 
+    // Other tests leave committed studios behind, so compare with the count now.
+    $before = Tenant::query()->count();
+
     createStudio(['slug' => $slug])->assertExitCode(1)->run();
 
-    expect(Tenant::query()->count())->toBe(0);
+    expect(Tenant::query()->count())->toBe($before);
 })->with([
     'short password' => ['short', 'north-studio'],
     'no password' => ['', 'north-studio'],
